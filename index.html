@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body {
+    margin: 0;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: radial-gradient(circle, #000, #001a1a);
+    font-family: monospace;
+    color: #00ffcc;
+}
+
+.board {
+    width: 750px;
+    height: 750px;
+    background: rgba(0,0,0,0.7);
+    border: 2px solid #00ffcc;
+    border-radius: 12px;
+    padding: 15px;
+    overflow-y: auto;
+    box-shadow: 0 0 25px #00ffcc;
+    white-space: pre;
+}
+
+/* ✍️ chalk effect */
+.line {
+    opacity: 0;
+    transform: translateY(10px);
+    animation: write 0.4s forwards;
+}
+
+@keyframes write {
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+input, button {
+    width: 100%;
+    padding: 10px;
+    margin-top: 10px;
+    border-radius: 8px;
+    border: none;
+}
+
+button {
+    background: #00ffcc;
+    font-weight: bold;
+    cursor: pointer;
+}
+</style>
+
+<script>
+function findSqrt(){
+
+    let n = document.getElementById("num").value;
+    let board = document.getElementById("board");
+
+    board.innerHTML = "";
+
+    if(n === "" || isNaN(n)){
+        board.innerHTML = "Enter valid number";
+        return;
+    }
+
+    let str = n.toString();
+
+    // pair digits
+    let pairs = [];
+    for(let i = str.length; i > 0; i -= 2){
+        let start = Math.max(0, i - 2);
+        pairs.unshift(str.substring(start, i));
+    }
+
+    let root = 0;
+    let remainder = 0;
+
+    let steps = [];
+
+    // integer + decimal steps
+    for(let i = 0; i < pairs.length; i++){
+
+        remainder = remainder * 100 + parseInt(pairs[i]);
+
+        let x = 0;
+        let base = root * 20;
+
+        while((base + x + 1) * (x + 1) <= remainder){
+            x++;
+        }
+
+        let subtract = (base + x) * x;
+
+        remainder -= subtract;
+        root = root * 10 + x;
+
+        steps.push({root, subtract, remainder});
+    }
+
+    for(let i = 0; i < 3; i++){
+
+        remainder *= 100;
+
+        let x = 0;
+        let base = root * 20;
+
+        while((base + x + 1) * (x + 1) <= remainder){
+            x++;
+        }
+
+        let subtract = (base + x) * x;
+
+        remainder -= subtract;
+        root = root * 10 + x;
+
+        steps.push({root, subtract, remainder});
+    }
+
+    let finalAnswer = (root / 1000).toFixed(3);
+
+    // 🧠 BUILD CHALK BRACKET LINES
+    let chalk = [];
+
+    chalk.push(`        ${finalAnswer}`);
+    chalk.push(`      _____________`);
+    chalk.push(`√${n} | ${n}.000000`);
+
+    let tempRem = 0;
+
+    steps.forEach(s => {
+        chalk.push(`      -${s.subtract}`);
+        chalk.push(`      ----------`);
+        chalk.push(`       ${s.remainder}`);
+    });
+
+    chalk.push(`\n🎯 FINAL ANSWER = ${finalAnswer}`);
+
+    // ✍️ ANIMATED WRITING
+    let i = 0;
+
+    function writeNext(){
+        if(i >= chalk.length) return;
+
+        let line = document.createElement("div");
+        line.className = "line";
+        line.innerText = chalk[i];
+
+        board.appendChild(line);
+        board.scrollTop = board.scrollHeight;
+
+        i++;
+        setTimeout(writeNext, 500);
+    }
+
+    writeNext();
+}
+</script>
+
+<title>AI Chalk Bracket Sqrt</title>
+</head>
+
+<body>
+
+<div class="board">
+
+<h2>📘 AI Chalk Long Division √</h2>
+
+<input type="number" id="num" placeholder="Enter number">
+
+<button onclick="findSqrt()">Start Writing</button>
+
+<pre id="board"></pre>
+
+</div>
+
+</body>
+</html>
